@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Class Leaderboard</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<style>
+  body { 
+    padding: 2rem; 
+    font-family: 'Segoe UI', Tahoma; 
+    background: url("/static/images/WhatsApp Image 2025-09-25 at 04.26.54_7c788c5b.jpg") no-repeat center center fixed; 
+    background-size: cover;
+  }
+
+  .container { 
+    max-width: 900px; 
+    background: rgba(255, 255, 255, 0.92);
+    padding: 2.5rem; 
+    border-radius: 16px; 
+    box-shadow: 0 0 25px rgba(0,0,0,0.3); 
+  }
+
+  h2 { 
+    color: #1e40af; 
+    margin-bottom: 2rem; 
+    font-weight: 700;
+  }
+
+  .form-section {
+    background: rgba(59, 130, 246, 0.1);
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+    border: 2px solid rgba(59, 130, 246, 0.3);
+  }
+
+  .leaderboard-table {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+  }
+
+  .leaderboard-table th {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: white;
+    font-weight: 600;
+    padding: 1rem 0.75rem;
+    text-align: center;
+  }
+
+  .leaderboard-table td {
+    padding: 1rem 0.75rem;
+    font-size: 1.1rem;
+    font-weight: 500;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .rank-1 { background: rgba(255, 215, 0, 0.3) !important; }
+  .rank-2 { background: rgba(192, 192, 192, 0.4) !important; }
+  .rank-3 { background: rgba(205, 127, 50, 0.3) !important; }
+
+  .attendance-high { color: #059669; font-weight: 700; }
+  .attendance-low { color: #dc2626; font-weight: 500; }
+
+  .back-btn {
+    background: linear-gradient(135deg, #6b7280, #4b5563);
+    border: none;
+    color: white;
+    padding: 0.75rem 2rem;
+    border-radius: 10px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    margin-top: 1.5rem;
+  }
+
+  .back-btn:hover {
+    background: linear-gradient(135deg, #4b5563, #374151);
+    color: white;
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 768px) {
+    .leaderboard-table td, .leaderboard-table th {
+      padding: 0.75rem 0.5rem;
+      font-size: 1rem;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>🏆 Class Leaderboard</h2>
+  
+  <!-- Filter Form -->
+  <div class="form-section">
+    <form method="GET" action="/leaderboard">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-5">
+          <label for="class" class="form-label fw-semibold">Class</label>
+          <select id="class" name="class" class="form-select" required>
+            <option value="" disabled {% if not selected_class %}selected{% endif %}>Select Class</option>
+            {% for c in classes %}
+            <option value="{{ c }}" {% if selected_class and selected_class|int == c %}selected{% endif %}>
+              Class {{ c }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-5">
+          <label for="section" class="form-label fw-semibold">Section</label>
+          <select id="section" name="section" class="form-select" required>
+            <option value="" disabled {% if not selected_section %}selected{% endif %}>Select Section</option>
+            {% for s in sections %}
+            <option value="{{ s }}" {% if selected_section == s %}selected{% endif %}>Section {{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button class="btn btn-primary w-100 fw-bold" type="submit">
+            Show Rankings
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  {% if selected_class and selected_section %}
+  <!-- Summary -->
+  <div class="alert alert-info">
+    <h5>📊 Class {{ selected_class }} - {{ selected_section }} Summary</h5>
+    <p><strong>Total Students:</strong> {{ students|length }} | 
+       <strong>Class Average:</strong> {{ class_attendance }}% | 
+       <strong>Top Performers:</strong> {{ students[:3]|length }}</p>
+  </div>
+
+  <!-- Leaderboard Table (SIMPLE FORMAT AS REQUESTED) -->
+  {% if students %}
+  <div class="leaderboard-table">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Roll No</th>
+          <th>Name</th>
+          <th>Attendance</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for stu in students %}
+        <tr class="leaderboard-row {% if loop.index <= 3 %}rank-{{ loop.index }}{% endif %}">
+          <td style="width: 60px;">
+            <strong>#{{ loop.index }}</strong>
+          </td>
+          <td><code>{{ stu.roll }}</code></td>
+          <td>{{ stu.name }}</td>
+          <td class="{% if stu.attendance_percent >= 90 %}attendance-high{% else %}attendance-low{% endif %}">
+            <strong>{{ stu.attendance_percent }}%</strong>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <h4>No students found for this selection</h4>
+  </div>
+  {% endif %}
+  {% endif %}
+
+  <a href="/" class="back-btn">← Back to Dashboard</a>
+</div>
+</body>
+</html>
